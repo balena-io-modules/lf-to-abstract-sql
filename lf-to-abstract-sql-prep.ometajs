@@ -71,12 +71,14 @@ export ometa LF2AbstractSQLPrep <: LFOptimiser {
 		?(atomicForm.length == 4 && factType.length == 4)
 		UnmappedFactType(factType.slice(1)):actualFactType
 		{['FactType'].concat(actualFactType)}:actualFactType
+		// If there are multiple rules for the same fact type (eg both `exactly one` and `at most one`) then
+		// it is required if any of them require it, rather than whichever rule happens to be last
 		(	// In the same order as the vars appear.
 			?(this.IdentifiersEqual(v1[2], actualFactType[1]) && this.IdentifiersEqual(v2[2], actualFactType[3]))
-			{this.foreignKeys[actualFactType] = required}
+			{this.foreignKeys[actualFactType] = this.foreignKeys[actualFactType] === true || required}
 		|	// In reverse order
 			?(this.IdentifiersEqual(v1[2], actualFactType[3]) && this.IdentifiersEqual(v2[2], actualFactType[1]))
-			{this.uniqueKeys[actualFactType] = required}
+			{this.uniqueKeys[actualFactType] = this.uniqueKeys[actualFactType] === true || required}
 		)
 		// We have matched a foreign key or unique, so call SetHelped.
 		SetHelped,
@@ -172,8 +174,9 @@ LF2AbstractSQLPrep.defaultAttributes = function(termOrFactType, attrsFound, attr
 						this.SetHelped();
 					}
 					else if(attrsFound['Unique'] != this.uniqueKeys[actualFactType]) {
-						console.error(attrsFound['Unique'], this.uniqueKeys[actualFactType]);
-						___MISMATCHED_UNIQUE_KEY___.die();
+						// A rule after this fact type made it required (eg `exactly one` after `at most one`)
+						this.UpdateAttribute(attrs, 'Unique', this.uniqueKeys[actualFactType]);
+						this.SetHelped();
 					}
 				}
 				if(this.foreignKeys.hasOwnProperty(actualFactType)) {
@@ -187,8 +190,9 @@ LF2AbstractSQLPrep.defaultAttributes = function(termOrFactType, attrsFound, attr
 						this.SetHelped();
 					}
 					else if(attrsFound['ForeignKey'] != this.foreignKeys[actualFactType]) {
-						console.error(attrsFound['ForeignKey'], this.foreignKeys[actualFactType]);
-						___MISMATCHED_FOREIGN_KEY___.die();
+						// A rule after this fact type made it required (eg `exactly one` after `at most one`)
+						this.UpdateAttribute(attrs, 'ForeignKey', this.foreignKeys[actualFactType]);
+						this.SetHelped();
 					}
 				}
 
@@ -211,4 +215,13 @@ LF2AbstractSQLPrep.defaultAttributes = function(termOrFactType, attrsFound, attr
 		break;
 	}
 	termOrFactType.push(attrs);
+};
+
+LF2AbstractSQLPrep.UpdateAttribute = function(attrs, attrName, attrVal) {
+	// Skip the leading 'Attributes'
+	for(var i = 1; i < attrs.length; i++) {
+		if(attrs[i][0] === attrName) {
+			attrs[i][1] = attrVal;
+		}
+	}
 };
