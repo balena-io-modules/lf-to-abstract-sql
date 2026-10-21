@@ -8,6 +8,12 @@ var SBVRCompilerLibs = require('./sbvr-compiler-libs').SBVRCompilerLibs,
 	LINK_RESOLVE_QUEUED = true,
 	LINK_RESOLVE_DONE = false;
 
+function FormatFactType(factType) {
+	return factType.map(function(factTypePart) {
+		return factTypePart[1];
+	}).join(' ');
+}
+
 export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 	Number =
 		[	'Number'
@@ -60,7 +66,7 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 		:identifierName
 		GetResourceName(identifierName):resourceName
 		(	?(!this.tables.hasOwnProperty(resourceName))
-		|	{console.error('We already have an identifier with a name of: ' + identifierName)} ?(false)
+		|	{throw new Error('We already have an identifier with a name of: ' + identifierName)}
 		)
 		CreateTable(resourceName, identifierName)
 		-> identifierName,
@@ -246,8 +252,11 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 		GetTable(factType[0][1]):baseTable
 		FactTypeFieldName(factType):fkName
 		GetTableFieldID(baseTable, fkName):fieldID
-		?(fieldID !== false)
-		{baseTable.fields[fieldID].references.type = referenceType},
+		{	if (fieldID === false || baseTable.fields[fieldID].references == null) {
+				throw new Error('Reference Type can only be used on a fact type that is a foreign key, which "' + FormatFactType(factType) + '" is not');
+			}
+			baseTable.fields[fieldID].references.type = referenceType;
+		},
 	AttrUnique :factType =
 		:required
 		GetTable(factType):baseTable
@@ -543,7 +552,7 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 				-> ['Not', comparison]
 			|	-> comparison
 			)
-		|	___NativeFactTypeMatchingFailed___.die
+		|	{throw new Error('Unable to use "' + FormatFactType(actualFactType) + '" as there is no native fact type for it')}
 		),
 
 
@@ -600,7 +609,7 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 			{binds[1]}:bindTo
 			FactTypeFieldName(actualFactType):fieldName
 			GetTable(actualFactType[2][1]):tableTo
-		|	___ForeignKeyMatchingFailed___.die
+		|	{throw new Error('Unable to use foreign key fact type "' + FormatFactType(actualFactType) + '"')}
 		)
 		{
 			bindFrom.used();
@@ -619,8 +628,7 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 			?(binds.length == 1)
 			FactTypeFieldName(actualFactType):attributeName
 			{actualFactType[1][2]}:negated
-		|	{console.error(this.input)}
-			___BooleanAttributeMatchingFailed___.die
+		|	{throw new Error('Unable to use boolean attribute fact type "' + FormatFactType(actualFactType) + '"')}
 		)
 		{binds[0].used()}
 		-> ['Equals', ['ReferencedField', binds[0].binding[1], attributeName], ['Boolean', !negated]],
@@ -631,7 +639,7 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 			?(binds.length == 2)
 			{binds[0]}:bindReal
 			{binds[1]}:bindAttr
-			|	___AttributeMatchingFailed___.die
+			|	{throw new Error('Unable to use attribute fact type "' + FormatFactType(actualFactType) + '"')}
 		)
 		{actualFactType[1][2]}:negated
 		(	?negated
