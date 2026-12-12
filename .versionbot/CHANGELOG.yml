@@ -1,4 +1,17 @@
 - commits:
+    - subject: Pin dependencies
+      hash: 43ec69fe59ea30be391829a88e2c3828ab6b8803
+      body: |
+        Update @types/mocha
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested: []
+  version: 6.1.1
+  title: ""
+  date: 2026-12-12T01:24:50.021Z
+- commits:
     - subject: Add typings
       hash: b8bc9e7a82821d099512bb156e5e5e01c55f7c30
       body: >
