@@ -200,6 +200,8 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 			GetTable(factType[2][1]):attributeTable
 			GetTableFieldID(baseTable, fieldName):fieldID
 			{baseTable.fields[fieldID].dataType = attributeTable.primitive}
+			// The field was added as a foreign key, but an attribute does not reference another table
+			{delete baseTable.fields[fieldID].references}
 			// Overwrite the foreign key relationships with attribute ones
 			AddRelationship(baseTable, factType, fieldName)
 			AddRelationship(baseTable, factType.slice(1), fieldName)
