@@ -576,9 +576,16 @@ export ometa LF2AbstractSQL <: SBVRCompilerLibs {
 				var baseIdentifierName = actualFactType[i*2][1],
 					targetTable = $elf.GetTable(baseIdentifierName);
 				if(!targetTable.primitive) {
+					// The plain term path is only unique to a role when the term plays a single role, so for every
+					// role after the first we use its verb-qualified path (eg `to gadget`), which is always unique.
+					// Otherwise a self-referential fact type (eg `gadget1 assigns label to gadget2`) joins every
+					// role played by the same term through the same field
+					var relationshipPath = i === 0 ? [actualFactType[0]] : [actualFactType[i*2 - 1], actualFactType[i*2]];
 					var relationships = $elf.relationships[linkTable.resourceName];
-					$elf.ResolveSynonym(baseIdentifierName).split('-').forEach(function(partName) {
-						relationships = relationships[partName];
+					relationshipPath.forEach(function(factTypePart) {
+						$elf.ResolveSynonym(factTypePart[1]).split('-').forEach(function(partName) {
+							relationships = relationships[partName];
+						});
 					});
 					var relationshipMapping = relationships.$;
 					$elf.CreateLinkTableResolver(query, tableAlias, bind, relationshipMapping);
