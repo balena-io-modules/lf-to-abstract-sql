@@ -1,4 +1,17 @@
 - commits:
+    - subject: Update dependency chai to v6.3.0
+      hash: 7de0387d6d9d217683c36f98589abe6a27921c1a
+      body: |
+        Update chai from 6.2.2 to 6.3.0
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested: []
+  version: 6.1.2
+  title: ""
+  date: 2026-12-12T02:09:28.199Z
+- commits:
     - subject: Pin dependencies
       hash: 43ec69fe59ea30be391829a88e2c3828ab6b8803
       body: |
