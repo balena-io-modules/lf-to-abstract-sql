@@ -1,4 +1,38 @@
 - commits:
+    - subject: Throw descriptive errors instead of referencing undefined variables
+      hash: 97c258a804edf99729b0389b901c7f56fee80068
+      body: >
+        Failures were signalled by referencing undefined variables (eg
+
+        `___NativeFactTypeMatchingFailed___.die`), so the error was a
+
+        `ReferenceError` that gave no indication of the cause. These now throw
+
+        errors that name the fact type involved, eg using a fact type between
+        two
+
+        primitives that has no native fact type now throws `Unable to use "name
+        is
+
+        short for nickname" as there is no native fact type for it`.
+
+
+        A `Reference Type` on a fact type that is not a foreign key also now
+        throws
+
+        an error saying so, rather than a `TypeError` or a generic match
+        failure,
+
+        and a duplicate identifier throws rather than only being logged.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 6.1.3
+  title: ""
+  date: 2026-12-14T15:48:47.865Z
+- commits:
     - subject: Update dependency chai to v6.3.0
       hash: 7de0387d6d9d217683c36f98589abe6a27921c1a
       body: |
