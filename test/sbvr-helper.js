@@ -356,15 +356,19 @@ exports.TableSpace = function () {
 							if (field) {
 								field.required = required;
 							} else {
-								this.baseTable.fields.push({
+								const newField = {
 									dataType,
 									fieldName,
 									required,
-									references: {
-										fieldName: primitiveTable ? null : 'id',
+								};
+								// An attribute does not reference another table
+								if (!primitiveTable) {
+									newField.references = {
+										fieldName: 'id',
 										resourceName: _.last(factType)[1],
-									},
-								});
+									};
+								}
+								this.baseTable.fields.push(newField);
 							}
 							this.property = 'tables.' + this.baseTable.resourceName;
 							this.matches = _.cloneDeep(this.baseTable);
