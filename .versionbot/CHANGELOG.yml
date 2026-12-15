@@ -1,4 +1,31 @@
 - commits:
+    - subject: Remove references from attribute fields
+      hash: c985063e9aea71c0f46dde4c49dbd689a6da0e0c
+      body: >
+        A fact type that becomes an attribute (eg `pilot has name` where name is
+        a
+
+        primitive) is first added as a foreign key field and then converted,
+        which
+
+        left the foreign key's reference behind on the attribute field, eg
+
+        `references: { resourceName: 'name', fieldName: null }`. Consumers only
+        use
+
+        references for foreign key/concept type fields, but it does not match
+        the
+
+        abstract sql field type and it is misleading, so it is now removed.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 6.1.4
+  title: ""
+  date: 2026-12-15T00:36:19.126Z
+- commits:
     - subject: Throw descriptive errors instead of referencing undefined variables
       hash: 97c258a804edf99729b0389b901c7f56fee80068
       body: >
