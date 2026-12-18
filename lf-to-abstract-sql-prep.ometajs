@@ -78,7 +78,18 @@ export ometa LF2AbstractSQLPrep <: LFOptimiser {
 			{this.foreignKeys[actualFactType] = this.foreignKeys[actualFactType] === true || required}
 		|	// In reverse order
 			?(this.IdentifiersEqual(v1[2], actualFactType[3]) && this.IdentifiersEqual(v2[2], actualFactType[1]))
-			{this.uniqueKeys[actualFactType] = this.uniqueKeys[actualFactType] === true || required}
+			{this.uniqueKeys[actualFactType]}:previousUnique
+			{this.uniqueKeys[actualFactType] = previousUnique === true || required}
+			// The unique index only enforces the `at most one` part of an `exactly one`, which is all there is for
+			// a primitive (eg `each handle is of exactly one organization`), but otherwise the `at least one` part
+			// still has to be enforced (eg `each licence is of exactly one pilot`) so we have to keep the rule
+			(	?(!required || (this.primitives.hasOwnProperty(v1[2]) ? this.primitives[v1[2]] : this.IsPrimitive(v1[2])) !== false)
+			|	// Make sure there is another pass to add the unique index, but only once to avoid looping forever
+				(	?(previousUnique !== this.uniqueKeys[actualFactType])
+					SetHelped
+				)?
+				?false
+			)
 		)
 		// We have matched a foreign key or unique, so call SetHelped.
 		SetHelped,
