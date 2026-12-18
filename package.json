@@ -1,6 +1,6 @@
 {
   "name": "@balena/lf-to-abstract-sql",
-  "version": "6.1.4",
+  "version": "6.1.5",
   "description": "LF to Abstract SQL translator.",
   "main": "index.js",
   "types": "index.d.ts",
@@ -52,6 +52,6 @@
     "_": "test/**/*.js"
   },
   "versionist": {
-    "publishedAt": "2026-12-15T00:36:19.251Z"
+    "publishedAt": "2026-12-18T01:26:14.693Z"
   }
 }
