@@ -70,6 +70,69 @@ describe('self-referential ternary role resolution', function () {
 					['ReferencedField', 'gadget.0', 'id'],
 				]),
 			);
+			// And the "gadget2" role must join through its own "to-gadget" field, otherwise both
+			// roles share the "gadget" field and the rule only ever sees gadgets assigning to themselves
+			expect(JSON.stringify(lastRule)).to.include(
+				JSON.stringify([
+					'Equals',
+					['ReferencedField', linkTableAlias, 'to-gadget'],
+					['ReferencedField', 'gadget.2', 'id'],
+				]),
+			);
+			expect(JSON.stringify(lastRule)).to.not.include(
+				JSON.stringify([
+					'Equals',
+					['ReferencedField', linkTableAlias, 'gadget'],
+					['ReferencedField', 'gadget.2', 'id'],
+				]),
+			);
+			return true;
+		},
+	});
+});
+
+describe('self-referential binary role resolution', function () {
+	const binaryTest = require('./test')();
+	const { Table: BinaryTable } = TableSpace();
+	const person = term('person');
+	const [, person1, person2] = numberedTerms(person, 3);
+
+	// Term: person
+	binaryTest(BinaryTable(person));
+	// Fact type: person1 is parent of person2
+	binaryTest(BinaryTable(factType(person1, verb('is parent of'), person2)));
+	// Fact type: person is happy
+	binaryTest(BinaryTable(factType(person, verb('is happy'))));
+
+	binaryTest({
+		se: 'Rule: It is necessary that each person2 that a person1 is parent of, is happy',
+		matches: (result) => {
+			const lastRule = result.rules[result.rules.length - 1];
+			const linkTableAlias = 'person.1-is parent of-person.0';
+
+			// The parent (person1) is in the first role, so joins through the plain "person" field
+			expect(JSON.stringify(lastRule)).to.include(
+				JSON.stringify([
+					'Equals',
+					['ReferencedField', linkTableAlias, 'person'],
+					['ReferencedField', 'person.1', 'id'],
+				]),
+			);
+			// The child (person2) is in the second role, so must join through "is parent of-person"
+			expect(JSON.stringify(lastRule)).to.include(
+				JSON.stringify([
+					'Equals',
+					['ReferencedField', linkTableAlias, 'is parent of-person'],
+					['ReferencedField', 'person.0', 'id'],
+				]),
+			);
+			expect(JSON.stringify(lastRule)).to.not.include(
+				JSON.stringify([
+					'Equals',
+					['ReferencedField', linkTableAlias, 'person'],
+					['ReferencedField', 'person.0', 'id'],
+				]),
+			);
 			return true;
 		},
 	});
